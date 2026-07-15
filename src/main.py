@@ -1,3 +1,2 @@
-import yfinance as yf
-data_stock= yf.Ticker("SMH")
-)
+import getEtfList as gel
+myetf=gel.EtfList("US", "SP500", "Technology")
