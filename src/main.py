@@ -1,2 +1,4 @@
-import getEtfList as gel
-myetf=gel.EtfList("US", "SP500", "Technology")
+from sectorFilter import SectorFilter
+import yfinance as yf
+my_tickers= SectorFilter("Technology")
+print(len(my_tickers))
