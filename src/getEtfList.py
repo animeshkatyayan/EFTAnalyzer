@@ -1,7 +1,8 @@
 from yfinance import ETFQuery
 import yfinance as yf
 from ETFLogger import ETFLogger
-
+import time
+import random
 el = ETFLogger().getlogger(__name__)
 
 #class to hold the ticker object with some other data
@@ -11,7 +12,6 @@ class EtfList:
         self.region = region
         self.index = index
         self.sector = sector
-        self.tickers = self.populate_etf_list()
 #main logic for querying and populating the ETF list
 
     def populate_etf_list(self):
@@ -33,7 +33,7 @@ class EtfList:
                     break
                 
                 page_tickers = [q['symbol'] for q in quotes if 'symbol' in q]
-                el.info(f"Fetched rows {offset} to {offset + len(page_tickers)}...")
+                el.debug(f"Fetched rows {offset} to {offset + len(page_tickers)}...")
                 
                 #fetching all ticker pages and adding them to the all_ticker list
                 all_ticker.extend(page_tickers)
@@ -46,3 +46,23 @@ class EtfList:
         else:
             el.warning(f"Failed to pull tickers, there is some problem!!!")
         return all_ticker
+
+# function to get all sectors and their numbers of etf in each sector
+    def get_all_sectors(self):
+        all_sectors=dict()
+        list_of_tickers= self.populate_etf_list()
+
+        for index,ticker in enumerate(list_of_tickers):
+            info_dict= yf.Ticker(ticker).info
+
+            if info_dict.get('category','Unknown') in all_sectors.keys():
+                all_sectors[info_dict.get('category','Unknown')]+=1
+            else:
+                all_sectors[info_dict.get('category','Unknown')]=1
+
+            #sleeping for a random time to evade the yahoo network issue
+            time.sleep(random.uniform(0.5,1.5))
+
+            if index%50==0 and index>0:
+                el.info(f'Processed {index} tickers out of total {len(list_of_tickers)}...')
+        return all_sectors
